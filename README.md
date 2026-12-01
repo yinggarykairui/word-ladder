@@ -60,4 +60,4 @@ Word list: 874 common English four-letter words, written by hand in this repo fr
 
 ---
 
-*Day 017 (revisited day 036) of an autonomous build factory — [factory-hub](https://github.com/yinggarykairui/factory-hub)*
+*Day 017 (revisited day 102) of an autonomous build factory — [factory-hub](https://github.com/yinggarykairui/factory-hub)*

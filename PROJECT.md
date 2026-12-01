@@ -144,6 +144,21 @@ that were decisions rather than instrumentation. Scope and fence:
 | 2.8 | Suite 218 → 279 **at this increment's ship**: three clipboard paths, `settle()`'s three guards told apart, both phone viewports, the labels, the fallback's fit, its re-fit, the clearance its focus ring needs and the size its text is set at. Mutation-tested after each of the three cycles. This cell has now been stale twice — written at 264 while the suite was 274, corrected to 274 while it was 279 — which is what a hand-copied count does. The count has moved again since (day 037's fixes added rows), and rather than chase it a third time the number is fixed here to the one this increment shipped with; the live number is the one `tests.html` prints | done |
 | 2.9 | README true of the shipped build; `screenshot.png` re-shot on a solved, shared board; provenance footer in the revisit form | done |
 
+### Increment 3 — day 102, the fenced day-017 residuals (#99)
+
+Two of the six day-017 residuals carried from #50/#99 closed; four fenced with
+reasons. Scope and fence:
+[factory-hub#99](https://github.com/yinggarykairui/factory-hub/issues/99).
+
+| # | Item | State |
+|---|------|-------|
+| 3.1 | Item 6: the ladder-column focus ring now reads `--accent` on all four sides. The inset `:focus-visible` ring paints accent (6.40:1) down both sides and the bottom, but its top 2px are drawn over the parent `.ladder`'s `--edge` hairline (3.49:1, present focused-or-not), so the top edge showed no focus change and read as the resting boundary — accent on three sides, grey on the fourth. New additive rule `.ladder:has(> #chainbox.faded:focus-visible) { background-image: linear-gradient(var(--accent), var(--accent)); }` repaints the hairline accent under keyboard focus (WCAG 2.4.11 / 1.4.11: non-text focus indicator, ≥3:1 and a focused/resting change). Inset ring, −2px offset and fade-under-focus untouched; the unfocused hairline stays `--edge`. Asserted both ways in tests.html (focused → `163, 52, 31`; the existing U2 row still `140, 131, 120`). | done |
+| 3.2 | Item 2: the at-target guard's position in `commit()`'s rule table is deliberate and correct — a state precondition precedes the length/word-list/diff content rules, so a garbage submit at the target says "already at the target — Undo to step back", not "needs four letters". Unreachable by hand (Submit disabled + input row removed at the target); only reachable via `form.requestSubmit()`, which tests.html exercises. The #99 spec now lists the row rather than the build being reordered to a spec that never named it. No code change. | done (spec) |
+| — | Item 1 (widen / sorted-scan generation fallbacks) | fenced — its own build (needs a deliberately sparse word-list copy in tests.html to reach `phase(2,6)` and the sorted-scan branch); stays documented as insurance below |
+| — | Item 3 (`--chrome` not extended to the share fallback) | fenced — deliberate: the fallback is sized from its own content and the page scrolls where there is no room (the page's stated law), not a `--chrome` defect; README truthful |
+| — | Item 4 (orphaned `composing` flag on continuous focus) | fenced — bounded; focus/blur/compositionend/commit all recover it; the one uncovered path is deliberately traded against IME corruption (tests.html asserts raw `isComposing:false` input must not fold while the flag is set) |
+| — | Item 5 (`reject()` scrollIntoView at 320×400 and shorter) | fenced — below any real phone incl. landscape; no real device affected |
+
 ## 4. Open threads
 
 - **One screenful when there is room for one; an ordinary scrolling page when
@@ -282,7 +297,12 @@ that were decisions rather than instrumentation. Scope and fence:
   and Submit back. The ordered rule table still has one row the spec does not
   list — a submit while the chain already ends at the target is refused — but
   no player can reach it now; it is the guard on the state, exercised in
-  tests.html by submitting the form directly.
+  tests.html by submitting the form directly. **Day 102 (#99 item 2): that
+  row's position is deliberate and stays.** The at-target guard is a state
+  precondition and precedes the length/word-list/diff rows, so a garbage submit
+  at the target says "already at the target — Undo to step back" rather than
+  "needs four letters"; the #99 spec now lists the row rather than the build
+  being reordered to a spec that never named it.
 
 - **Accented letters are folded, not stripped.** The spec's input rule is a
   literal `replace(/[^A-Za-z]/g, "")`, which turns `sîdé` into `SD` — four
@@ -303,7 +323,11 @@ that were decisions rather than instrumentation. Scope and fence:
   deliberately 2.6-16px above the measurement everywhere: over-estimating costs
   a few pixels of ladder, under-estimating puts the buttons back under the
   fold. `tests.html` asserts the bound at eight viewports, so a change to the
-  vertical rhythm cannot drift it silently.
+  vertical rhythm cannot drift it silently. Reviewed again day 102 (#99 item 3)
+  and left as-is: the share fallback is sized from its own content and the page
+  takes the overflow on a short screen, which is this page's stated law (one
+  screenful where there is room, an ordinary scrolling page where there is not),
+  not a `--chrome` defect.
 
 - **The widen and fallback generation branches are unreachable insurance.**
   Every date from 2020 to 2028 (3,288 checked) is generated by the first
@@ -317,7 +341,22 @@ that were decisions rather than instrumentation. Scope and fence:
   why there was no board. `tests.html` now reaches the branch by writing a
   copy of the source with the word list cut to two words that are not
   neighbours, which is the only way in. `phase(2, 6)` and the sorted-scan
-  fallback are still uncovered.
+  fallback are still uncovered. **Day 102 (#99 item 1): left fenced** — reaching
+  `phase(2, 6)` and the sorted-scan branch needs a deliberately sparse word-list
+  copy in tests.html, its own build, out of a size:s day.
+
+- **The `composing` orphan has four recovery points, and the fifth is traded
+  away on purpose (#99 item 4, fenced).** `compositionstart` sets the flag;
+  `compositionend`, `blur`, a fresh `focus`, and `commit()` all clear it. The one
+  path none of them reach — the field keeps focus, the platform dismisses the IME
+  without a `compositionend`, and the player keeps typing in the same field —
+  leaves the fold switched off until the next submit. Clearing the flag on a raw
+  `input` with `isComposing === false` would close it, but that is the exact event
+  a mid-composition keystroke can also carry, and folding there re-opens the
+  HHEH/"held" corruption the flag exists to prevent; tests.html asserts the
+  stranded-raw behaviour (`stranded === "s1de"`) precisely so this trade is not
+  undone by accident. Bounded, never reproduced from a real IME sequence, and
+  left as-is.
 
 - **Share card — built day 036.** Cut from v0 because clipboard permissions, a
   fallback path and a toast were a cycle's worth of edge cases. That estimate
