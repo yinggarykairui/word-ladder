@@ -143,8 +143,9 @@
      the top edge showed no focus change and read as the resting boundary — the
      indicator was accent on three sides and grey on the fourth. Repainting the
      hairline --accent while the column is focus-visible makes the indicator read
-     as a change on all four sides (WCAG 2.4.11 / 1.4.11: a non-text focus
-     indicator needs >=3:1 and a focused/resting change; accent gives 6.40:1).
+     as a change on all four sides (WCAG 1.4.11 Non-text Contrast: a non-text
+     UI focus indicator needs >=3:1; accent gives 6.40:1, a clear change from the
+     resting --edge grey rather than the 3.49:1 no-change it was on the top).
      Only painted while .faded — exactly when the ring's top segment lands on it —
      and only the colour flips; the unfocused hairline stays --edge. */
   .ladder:has(> #chainbox.faded:focus-visible) {
