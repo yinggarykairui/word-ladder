@@ -2002,6 +2002,16 @@
          app.win.getComputedStyle(cb).outlineOffset === "-2px",
          "mask " + app.win.getComputedStyle(cb).maskImage.slice(0, 16) +
          ", outline-offset " + app.win.getComputedStyle(cb).outlineOffset);
+      // #99 item 6: under keyboard focus the top-edge hairline joins the ring,
+      // so the focus indicator reads as --accent (163,52,31; 6.40:1) on all four
+      // sides, not --accent on three and the resting --edge grey on the top. The
+      // unfocused hairline stays --edge (asserted at U2 above, "140, 131, 120").
+      // The fixture is already scrolled to bottom (.faded) and focused above —
+      // the same :focus-visible state the outline-offset row just confirmed.
+      ok("the faded column's top hairline is the accent under focus, not the grey boundary (#99 item 6)",
+         app.win.getComputedStyle(app.doc.querySelector(".ladder"))
+           .backgroundImage.indexOf("163, 52, 31") !== -1,
+         app.win.getComputedStyle(app.doc.querySelector(".ladder")).backgroundImage.slice(0, 56));
       // The ceiling: --chrome budgets for an input row that is not on the page
       // at the target.
       undoAll(app);
